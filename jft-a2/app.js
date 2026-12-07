@@ -4,7 +4,7 @@ import { demo } from './demo.js';
 import { entryClosed, mergeCatalog } from './exam-access.js?v=details-20261120-1';
 import { mountImporter } from './importer.js?v=20261127-jft-bulk';
 
-export async function mountJftPractice(host, {classLink, jftAccount, signal, onSkillPractice}) {
+export async function mountJftPractice(host, {classLink, jftAccount, signal, onSkillPractice, sharedExamsOnly = false}) {
   const view = host.shadowRoot ?? host.attachShadow({mode:'open'});
   const stylesheet = new URL('./styles.css?v=question-editor-20261126', import.meta.url).href;
   view.innerHTML = `<link rel="stylesheet" href="${stylesheet}">
@@ -225,7 +225,8 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     main.classList.remove('practice');
     syncMobileSimulation();
     active = null;
-    const tests = classLink ? [demo, ...classTests] : [demo, ...library];
+    const tests = sharedExamsOnly ? (examAccess ? classTests : [])
+      : classLink ? [demo, ...classTests] : [demo, ...library];
     // Keep exam records and IDs unchanged; only their catalog presentation is grouped.
     const ikigaiExam = (test) => test !== demo && (
       /\\bikigai\\b/i.test(String(test.title ?? '')) ||
@@ -244,10 +245,16 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
       </div>`;
     };
     const resumable = tests.find((test) => (!test.questionCount || examAccess) && !entryClosed(test,jftAccount?.canManage) && readLocal(test.id)?.status === 'doing');
-    const startLabel = resumable ? 'Tiếp tục ' + resumable.title : examAccess && ikigaiTests.length ? 'Bắt đầu ' + ikigaiTests[0].title : 'Bắt đầu bài mẫu';
-    const catalogNote = classLink ? `${classTests.length} đề luyện · 50 câu mỗi đề · Dành cho học viên IKIGAI.`
+    const firstOpenExam = catalogTests.find(test => test !== demo && !entryClosed(test,jftAccount?.canManage));
+    const heroExam = resumable ?? firstOpenExam ?? (sharedExamsOnly ? null : demo);
+    const startLabel = sharedExamsOnly && heroExam
+      ? (resumable ? 'Tiếp tục ' : 'Bắt đầu ') + heroExam.title
+      : resumable ? 'Tiếp tục ' + resumable.title : examAccess && ikigaiTests.length ? 'Bắt đầu ' + ikigaiTests[0].title : 'Bắt đầu bài mẫu';
+    const catalogNote = sharedExamsOnly && !examAccess ? 'Đăng nhập để xem đề luyện dùng chung.'
+      : sharedExamsOnly && !tests.length ? 'Chưa có đề luyện dùng chung.'
+      : classLink ? `${classTests.length} đề luyện · 50 câu mỗi đề · Dành cho học viên IKIGAI.`
       : library.length ? `${library.length} đề cá nhân đã nhập trên trình duyệt này.` : 'Thử bài mẫu hoặc nhập bộ đề bạn được phép sử dụng.';
-    main.innerHTML = `${onSkillPractice?'<nav class="jft-skill-picker" aria-label="Luyện tập theo chuyên mục"><button class="btn" data-skill="kanji">漢 Kanji</button><button class="btn" data-skill="vocabulary">📖 Từ vựng</button><button class="btn" data-skill="hyogen">💬 Hyōgen</button></nav>':''}<section class="hero"><div class="hero-copy"><div class="kicker">Phòng luyện thi · Tiếng Nhật</div><h1>Luyện thi <span>JFT A2</span></h1><p>Làm quen với bốn phần thi. Làm bài theo thời gian, nghe tiếng Nhật và xem ngay câu nào cần ôn lại.</p><button class="btn" id="hero-start">${esc(startLabel)} ${icon('arrow')}</button></div><div class="hero-art">${art}</div></section>
+    main.innerHTML = `${onSkillPractice?'<nav class="jft-skill-picker" aria-label="Luyện tập theo chuyên mục"><button class="btn" data-skill="kanji">漢 Kanji</button><button class="btn" data-skill="vocabulary">📖 Từ vựng</button><button class="btn" data-skill="hyogen">💬 Hyōgen</button></nav>':''}<section class="hero"><div class="hero-copy"><div class="kicker">Phòng luyện thi · Tiếng Nhật</div><h1>Luyện thi <span>JFT A2</span></h1><p>Làm quen với bốn phần thi. Làm bài theo thời gian, nghe tiếng Nhật và xem ngay câu nào cần ôn lại.</p>${heroExam ? `<button class="btn" id="hero-start">${esc(startLabel)} ${icon('arrow')}</button>` : ''}</div><div class="hero-art">${art}</div></section>
       <div class="feature-strip" aria-label="Bốn phần luyện thi">${sections.map((title,i) => `<div class="feature"><span class="icon-tile">${icon(sectionIcons[i])}</span><span><strong>${title}</strong><small lang="ja">${jaSections[i]}</small></span></div>`).join('')}</div>
       <section aria-labelledby="catalog-title"><div class="section-heading"><div><h2 id="catalog-title">Chọn đề luyện</h2><p>${esc(catalogNote)}</p></div>${jftAccount?.canManage ? '<button class="btn" id="shared-import">Nạp đề JFT</button>' : ''}</div>
       ${examAccess && accountId ? '<p class="muted jft-system-note">Đã đăng nhập IKIGAI JFT A2. Kết quả đề dùng chung được ghi vào tài khoản khi nộp bài.</p>' : ''}
@@ -268,9 +275,9 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
         ${examAccess && accountId ? `<p data-system-exam="${esc(test.id)}" hidden></p>` : ''}</div><div class="card-actions"><button class="${ended || locked || closed ? 'ghost' : 'btn'}" data-start="${esc(test.id)}" ${closed ? 'disabled' : ''}>${closed ? 'Chờ giáo viên mở đề' : locked ? 'Đăng nhập để làm bài' : ended ? 'Xem kết quả' : started ? 'Tiếp tục' : 'Vào làm bài'} ${icon('arrow')}</button>${classLink && jftAccount?.canManage && test !== demo ? `<button class="ghost card-details-edit" type="button" data-edit-details="${esc(test.id)}">${icon('edit')} Sửa tiêu đề / mô tả</button>` : ''}</div>
         ${jftAccount?.canManage && test.access?.controlled ? `<button class="${test.access.open ? 'ghost' : 'btn'}" data-access="${esc(test.id)}">${test.access.open ? 'Đóng đề' : 'Mở đề cho học viên'}</button><p class="muted">Đóng đề chặn lượt vào mới; bài đang làm vẫn được nộp.</p>` : ''}</article>`;
       }).join('')}
-      ${classLink || library.length ? '' : `<article class="card card-import"><span class="icon-tile">${icon('file')}</span><div><h3>Nhập bộ đề cá nhân</h3><p>Chọn tệp dữ liệu JFT. Câu hỏi và đáp án được lưu trên trình duyệt của bạn.</p></div><button class="ghost" id="catalog-import">Mở quản lý đề</button></article>`}</div></section>`;
+      ${sharedExamsOnly || classLink || library.length ? '' : `<article class="card card-import"><span class="icon-tile">${icon('file')}</span><div><h3>Nhập bộ đề cá nhân</h3><p>Chọn tệp dữ liệu JFT. Câu hỏi và đáp án được lưu trên trình duyệt của bạn.</p></div><button class="ghost" id="catalog-import">Mở quản lý đề</button></article>`}</div></section>`;
     main.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>onSkillPractice(b.dataset.skill));
-    $('hero-start').onclick = (event) => selectTest(resumable ?? catalogTests.find(t=>t !== demo && !entryClosed(t,jftAccount?.canManage)) ?? demo, event.currentTarget);
+    if (heroExam) $('hero-start').onclick = (event) => selectTest(heroExam, event.currentTarget);
     if ($('jft-sign-in')) $('jft-sign-in').onclick = () => jftAccount.signIn();
     if ($('catalog-import')) $('catalog-import').onclick = manage;
     if ($('shared-import')) $('shared-import').onclick = sharedImport;
@@ -1303,7 +1310,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
       try{await refreshCatalog();}
       catch{toast('Chưa tải được danh sách đề dùng chung. Hãy kiểm tra kết nối.');}
     }
-  } else {
+  } else if (!sharedExamsOnly) {
     try {
       db = await openDB();
       [library,audioNames] = await Promise.all([dbGet('tests'),dbGet('audioNames')]);
