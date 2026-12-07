@@ -6,6 +6,7 @@ const dialog = document.getElementById('login');
 const status = document.getElementById('portal-status');
 const loginStatus = document.getElementById('login-status');
 const accountButton = document.getElementById('account');
+const teacherLink = document.getElementById('teacher-link');
 const teacherPortal = document.body.dataset.portal === 'teacher';
 const hasAccess = user => teacherPortal
   ? user?.app_metadata?.jft_role === 'teacher'
@@ -18,6 +19,7 @@ function mount(user) {
   if (controller && activeUser?.id === user?.id &&
       activeUser?.app_metadata?.jft_role === user?.app_metadata?.jft_role) return;
   activeUser = user;
+  if (teacherLink) teacherLink.hidden = user?.app_metadata?.jft_role !== 'teacher';
   controller?.abort();
   controller = new AbortController();
   const signal = controller.signal;
