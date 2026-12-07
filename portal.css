@@ -1,1 +1,16 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#f3f8f8;color:#123b50}body{display:flex;flex-direction:column}.portal-header{display:flex;align-items:center;justify-content:space-between;padding:12px max(16px,env(safe-area-inset-left));background:#123b50;color:white;gap:12px}.portal-header strong,.portal-header small{display:block}.portal-header strong{letter-spacing:.04em}.portal-header small{font-size:11px;color:#b6e5df}.portal-tag{font-size:10px;color:#c3e7e0}.portal-notice{font-size:12px;padding:8px 16px;background:#e3f3f0;color:#20544f}#jftPracticeHost{flex:1;min-height:0;overflow:auto;display:block}@media(max-height:540px) and (orientation:landscape){.portal-header{padding:6px 14px}.portal-notice{font-size:10px;padding:4px 14px}}
+.portal-header button, #login button {
+  border: 1px solid #297a72;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.portal-header button, #login [type="submit"] { background: #155c55; color: white; }
+#login { width: min(420px, calc(100% - 32px)); border: 1px solid #b6d8d2; border-radius: 14px; color: #123b50; }
+#login::backdrop { background: #123b5088; }
+#login form, #login label { display: grid; gap: 8px; }
+#login h2, #login p { margin: 0; }
+#login input { font: inherit; padding: 8px; border: 1px solid #8aaeb0; border-radius: 6px; }
+.login-actions { display: flex; justify-content: flex-end; gap: 8px; }

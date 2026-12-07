@@ -101,13 +101,10 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
   const number = (n) => String(n).padStart(2, '0');
   const classExam = (id) => !!classLink && classTests.some(test=>test.id===id);
   const attemptKey = (id) => 'ikigai-jft-standalone-v1:' +
-    (classExam(id) ? accountId ? 'account:' + accountId + ':' : 'class-link:' : '') + id;
+    (accountId ? 'account:' + accountId + ':' : '') + id;
   const attemptStorage = (id) => classExam(id) && !accountId ? sessionStorage : localStorage;
   const listenLimit = 2;
-  const classTests = Array.from({length:10}, (_, i) => ({
-    id:'sore-vol1-' + number(i + 1), title:'Đề ' + number(i + 1), minutes:60, questionCount:50,
-    source:'SoreNihongo · Vol. 1 · IKIGAI EDUCATION'
-  }));
+  const classTests = [];
   let examAccess = false;
   const accountId = jftAccount?.id;
   let recentRequest;
@@ -228,7 +225,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     main.classList.remove('practice');
     syncMobileSimulation();
     active = null;
-    const tests = classLink ? examAccess ? classTests : [demo, ...classTests] : [demo, ...library];
+    const tests = classLink ? [demo, ...classTests] : [demo, ...library];
     // Keep exam records and IDs unchanged; only their catalog presentation is grouped.
     const ikigaiExam = (test) => test !== demo && (
       /\\bikigai\\b/i.test(String(test.title ?? '')) ||
@@ -247,13 +244,13 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
       </div>`;
     };
     const resumable = tests.find((test) => (!test.questionCount || examAccess) && !entryClosed(test,jftAccount?.canManage) && readLocal(test.id)?.status === 'doing');
-    const startLabel = resumable ? 'Tiếp tục ' + resumable.title : examAccess && ikigaiTests.length ? 'Bắt đầu ' + ikigaiTests[0].title : examAccess ? 'Bắt đầu đề 01' : 'Bắt đầu bài mẫu';
+    const startLabel = resumable ? 'Tiếp tục ' + resumable.title : examAccess && ikigaiTests.length ? 'Bắt đầu ' + ikigaiTests[0].title : 'Bắt đầu bài mẫu';
     const catalogNote = classLink ? `${classTests.length} đề luyện · 50 câu mỗi đề · Dành cho học viên IKIGAI.`
       : library.length ? `${library.length} đề cá nhân đã nhập trên trình duyệt này.` : 'Thử bài mẫu hoặc nhập bộ đề bạn được phép sử dụng.';
     main.innerHTML = `${onSkillPractice?'<nav class="jft-skill-picker" aria-label="Luyện tập theo chuyên mục"><button class="btn" data-skill="kanji">漢 Kanji</button><button class="btn" data-skill="vocabulary">📖 Từ vựng</button><button class="btn" data-skill="hyogen">💬 Hyōgen</button></nav>':''}<section class="hero"><div class="hero-copy"><div class="kicker">Phòng luyện thi · Tiếng Nhật</div><h1>Luyện thi <span>JFT A2</span></h1><p>Làm quen với bốn phần thi. Làm bài theo thời gian, nghe tiếng Nhật và xem ngay câu nào cần ôn lại.</p><button class="btn" id="hero-start">${esc(startLabel)} ${icon('arrow')}</button></div><div class="hero-art">${art}</div></section>
       <div class="feature-strip" aria-label="Bốn phần luyện thi">${sections.map((title,i) => `<div class="feature"><span class="icon-tile">${icon(sectionIcons[i])}</span><span><strong>${title}</strong><small lang="ja">${jaSections[i]}</small></span></div>`).join('')}</div>
       <section aria-labelledby="catalog-title"><div class="section-heading"><div><h2 id="catalog-title">Chọn đề luyện</h2><p>${esc(catalogNote)}</p></div>${jftAccount?.canManage ? '<button class="btn" id="shared-import">Nạp đề JFT</button>' : ''}</div>
-      ${examAccess && accountId ? '<p class="muted jft-system-note">Đã đăng nhập IKIGAI JFT A2. Kết quả đề JFT và XP sẽ được ghi về tài khoản khi nộp bài.</p>' : ''}
+      ${examAccess && accountId ? '<p class="muted jft-system-note">Đã đăng nhập IKIGAI JFT A2. Kết quả đề dùng chung được ghi vào tài khoản khi nộp bài.</p>' : ''}
       ${examAccess && jftAccount?.canSignIn ? '<p class="muted jft-system-note">Đang làm bài với tư cách khách. <button class="ghost" type="button" id="jft-sign-in">Đăng nhập để lưu kết quả</button></p>' : ''}
       <div class="catalog">${catalogTests.map((test, catalogIndex) => {
         const locked = !!test.questionCount && !examAccess;
@@ -273,7 +270,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
       }).join('')}
       ${classLink || library.length ? '' : `<article class="card card-import"><span class="icon-tile">${icon('file')}</span><div><h3>Nhập bộ đề cá nhân</h3><p>Chọn tệp dữ liệu JFT. Câu hỏi và đáp án được lưu trên trình duyệt của bạn.</p></div><button class="ghost" id="catalog-import">Mở quản lý đề</button></article>`}</div></section>`;
     main.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>onSkillPractice(b.dataset.skill));
-    $('hero-start').onclick = (event) => selectTest(resumable ?? catalogTests.find(t=>!entryClosed(t,jftAccount?.canManage)) ?? demo, event.currentTarget);
+    $('hero-start').onclick = (event) => selectTest(resumable ?? catalogTests.find(t=>t !== demo && !entryClosed(t,jftAccount?.canManage)) ?? demo, event.currentTarget);
     if ($('jft-sign-in')) $('jft-sign-in').onclick = () => jftAccount.signIn();
     if ($('catalog-import')) $('catalog-import').onclick = manage;
     if ($('shared-import')) $('shared-import').onclick = sharedImport;
@@ -394,7 +391,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     button.setAttribute('aria-busy', 'true');
     button.textContent = 'Đang tải đề…';
     try {
-      const revision = fresh || jftAccount?.canManage ? null : readLocal(test.id)?.questionRevision ?? (readLocal(test.id) ? 0 : null);
+      const revision = fresh ? null : readLocal(test.id)?.questionRevision ?? (readLocal(test.id) ? 0 : null);
       const tests = validatePackage(await classLink.load(test.id, signal, revision));
       if (!button.isConnected) return;
       const loaded = tests[0];
@@ -580,7 +577,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
 
     if ($('edit-question')) $('edit-question').onclick = () => {
       stopAudio();
-      openQuestionEditor({dialog, question:q, examId:test.id, number:record.index+1, account:jftAccount, signal, showDialog, onApplied:()=>{exam();toast('Đã lưu câu hỏi.');}});
+      openQuestionEditor({dialog, question:q, examId:test.id, number:record.index+1, account:jftAccount, signal, showDialog, onApplied:()=>{lobby();toast('Đã lưu câu hỏi. Bản mới áp dụng cho lượt làm mới.');}});
     };
     syncPracticeQuestionLayout();
     $('leave').onclick = lobby;
@@ -875,9 +872,9 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     const {attemptId, systemResult} = active.record;
     const failed = syncFailed.has(attemptId);
     status.textContent = systemResult
-      ? `Đã ghi vào hồ sơ IKIGAI JFT A2 · ${systemResult.score}/250 · +${systemResult.xp_awarded} XP · ${Number(systemResult.coin_reward?.coins_awarded||0)} xu.`
+      ? `Đã ghi vào hồ sơ IKIGAI JFT A2 · ${systemResult.score}/250.`
       : failed ? 'Chưa lưu lên hệ thống. Hãy bấm Gửi lại kết quả.'
-        : 'Đang ghi kết quả và XP vào hồ sơ IKIGAI JFT A2…';
+        : 'Đang ghi kết quả vào hồ sơ IKIGAI JFT A2…';
     $('jft-sync-retry').hidden = !failed;
     $('retry').disabled = !systemResult;
   }
@@ -963,7 +960,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
         <p><strong>Đáp án</strong> · ${letter(q.correct)} · <span lang="ja">${renderFurigana(q, 'options.'+q.correct)}</span></p><p><strong>Giải thích</strong> · ${esc(q.explanation)}</p>
         ${jftAccount?.canManage && classExam(test.id) ? '<button type="button" class="ghost" data-edit-review>Sửa câu hỏi</button>' : ''}`;
         const edit = body.querySelector('[data-edit-review]');
-        if (edit) edit.onclick = () => openQuestionEditor({dialog,question:q,examId:test.id,number:i+1,account:jftAccount,signal,showDialog,onApplied:()=>{result(true);toast('Đã lưu câu hỏi.');}});
+        if (edit) edit.onclick = () => openQuestionEditor({dialog,question:q,examId:test.id,number:i+1,account:jftAccount,signal,showDialog,onApplied:()=>{lobby();toast('Đã lưu câu hỏi. Bản mới áp dụng cho lượt làm mới.');}});
         bindFigures(body, q);
       };
     });
@@ -1304,7 +1301,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     examAccess = await classLink.verify(signal) === 'ready';
     if(examAccess&&jftAccount?.listExams){
       try{await refreshCatalog();}
-      catch{toast('Chưa tải được danh sách đề bổ sung. Hãy mở lại phòng để thử lại.');}
+      catch{toast('Chưa tải được danh sách đề dùng chung. Hãy kiểm tra kết nối.');}
     }
   } else {
     try {
