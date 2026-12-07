@@ -1,4 +1,4 @@
-import { mountJftPractice } from './jft-a2/app.js?v=20261207-shared-exams';
+import { mountJftPractice } from './jft-a2/app.js?v=20261207-compact-lobby';
 
 const host = document.getElementById('jftPracticeHost');
 const form = document.getElementById('login-form');
