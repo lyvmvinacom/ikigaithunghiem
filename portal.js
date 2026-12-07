@@ -6,6 +6,10 @@ const dialog = document.getElementById('login');
 const status = document.getElementById('portal-status');
 const loginStatus = document.getElementById('login-status');
 const accountButton = document.getElementById('account');
+const teacherPortal = document.body.dataset.portal === 'teacher';
+const hasAccess = user => teacherPortal
+  ? user?.app_metadata?.jft_role === 'teacher'
+  : backend.hasJftAccess(user);
 let controller;
 let activeUser;
 let backend;
@@ -22,6 +26,15 @@ function mount(user) {
   status.textContent = user
     ? 'Tài khoản JFT A2 · Kết quả đề dùng chung được lưu khi nộp bài.'
     : 'Đăng nhập tài khoản JFT A2 để vào đề dùng chung. Bạn có thể thử bài mẫu bên dưới.';
+  if (teacherPortal) {
+    status.textContent = user
+      ? 'Chọn Nạp đề JFT để thêm hoặc cập nhật đề dùng chung.'
+      : 'Đăng nhập bằng tài khoản giáo viên để quản lý đề JFT A2.';
+    if (!user) {
+      host.replaceChildren();
+      return;
+    }
+  }
   mountJftPractice(host, { ...connection, signal }).catch(error => {
     if (!signal.aborted) status.textContent = 'Không mở được phòng luyện thi: ' + error.message;
   });
@@ -53,16 +66,18 @@ form.onsubmit = async event => {
   loginStatus.textContent = 'Đang xác thực…';
   try {
     const login = form.elements.login.value.trim();
-    const email = /^hocsinh(?:0[1-9]|10)$/i.test(login)
+    const email = /^(?:hocsinh(?:0[1-9]|10)|lyvm\.vinacom)$/i.test(login)
       ? login.toLowerCase() + '@jft.ikigai.invalid'
       : login;
     const { data, error } = await backend.supabase.auth.signInWithPassword({
       email, password: form.elements.password.value,
     });
     if (error) throw new Error('Đăng nhập thất bại. Kiểm tra tên đăng nhập hoặc email và mật khẩu rồi thử lại.');
-    if (!backend.hasJftAccess(data.user)) {
+    if (!hasAccess(data.user)) {
       await backend.supabase.auth.signOut({ scope: 'local' });
-      throw new Error('Tài khoản này chưa được cấp quyền vào phòng JFT A2.');
+      throw new Error(teacherPortal
+        ? 'Tài khoản này chưa được cấp quyền giáo viên.'
+        : 'Tài khoản này chưa được cấp quyền vào phòng JFT A2.');
     }
     form.reset();
     dialog.close();
@@ -80,7 +95,7 @@ try {
   accountButton.disabled = false;
   backend.supabase.auth.onAuthStateChange((_event, session) => {
     const user = session?.user;
-    mount(backend.hasJftAccess(user) ? user : undefined);
+    mount(hasAccess(user) ? user : undefined);
   });
 } catch {
   status.textContent = 'Chưa tải được dịch vụ đăng nhập JFT A2. Hãy tải lại trang để thử lại.';
