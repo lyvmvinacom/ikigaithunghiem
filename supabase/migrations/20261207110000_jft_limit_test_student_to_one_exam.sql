@@ -1,0 +1,3 @@
+create policy jft_test_exam_version_limit on public.jft_exam_versions as restrictive for select to authenticated using (((select auth.jwt())->'app_metadata'->>'jft_test_exam_id') is null or exam_id = ((select auth.jwt())->'app_metadata'->>'jft_test_exam_id'));
+create policy jft_test_exam_version_read on public.jft_exam_versions for select to authenticated using (((select auth.jwt())->'app_metadata'->>'jft_role') = 'student' and exam_id = ((select auth.jwt())->'app_metadata'->>'jft_test_exam_id'));
+create policy jft_test_exam_attempt_limit on public.jft_attempts as restrictive for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'jft_test_exam_id') is null or exam_id = ((select auth.jwt())->'app_metadata'->>'jft_test_exam_id'));
