@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b50">
+  <title>Cổng giáo viên JFT A2 · IKIGAI EDUCATION</title>
+  <link rel="stylesheet" href="./portal.css">
+</head>
+<body data-portal="teacher">
+  <header class="portal-header">
+    <div><strong>IKIGAI EDUCATION</strong><small>JFT-BASIC A2 · CỔNG GIÁO VIÊN</small></div>
+    <button id="account" type="button" disabled>Đăng nhập</button>
+  </header>
+  <aside class="portal-notice" id="portal-status" role="status"></aside>
+  <main id="jftPracticeHost"></main>
+  <dialog id="login" aria-labelledby="login-title">
+    <form id="login-form">
+      <h2 id="login-title">Đăng nhập giáo viên</h2>
+      <label>Tên đăng nhập hoặc email <input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-status" role="status"></p>
+      <div class="login-actions">
+        <button id="close-login" type="button">Quay lại</button>
+        <button type="submit">Đăng nhập</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="./portal.js?v=20261207-teacher"></script>
+</body>
+</html>
