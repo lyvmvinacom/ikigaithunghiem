@@ -1,4 +1,4 @@
-import { mountJftPractice } from './jft-a2/app.js?v=20261207-compact-lobby';
+import { mountJftPractice } from './jft-a2/app.js?v=20261207-test-student';
 
 const host = document.getElementById('jftPracticeHost');
 const form = document.getElementById('login-form');
@@ -68,7 +68,7 @@ form.onsubmit = async event => {
   loginStatus.textContent = 'Đang xác thực…';
   try {
     const login = form.elements.login.value.trim();
-    const email = /^(?:hocsinh(?:0[1-9]|10)|lyvm\.vinacom)$/i.test(login)
+    const email = /^(?:hocsinh(?:0[1-9]|10)|testjfta2|lyvm\.vinacom)$/i.test(login)
       ? login.toLowerCase() + '@jft.ikigai.invalid'
       : login;
     const { data, error } = await backend.supabase.auth.signInWithPassword({
@@ -93,7 +93,7 @@ form.onsubmit = async event => {
 
 mount();
 try {
-  backend = await import('./jft-a2/backend.js');
+  backend = await import('./jft-a2/backend.js?v=20261207-test-student');
   accountButton.disabled = false;
   backend.supabase.auth.onAuthStateChange((_event, session) => {
     const user = session?.user;
