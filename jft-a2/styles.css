@@ -36,13 +36,10 @@ main{flex:1;padding:28px 0 45px;outline:none!important}
 .btn:hover:not(:disabled){background:#00554e}
 .hero .btn{background:var(--lime);color:#173632}
 .hero .btn:hover{background:#d4f1bf}
+.hero + section{margin-top:clamp(18px,3vw,30px)}
 .ghost{background:white;border-color:var(--line);color:var(--ink)}
 .ghost:hover:not(:disabled){background:#eaf3f4;border-color:#abc6cc}
 .icon{width:18px;height:18px;flex:none;vertical-align:middle}
-.feature-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 30px}
-.feature{padding:15px;background:white;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px}
-.feature strong,.feature small{display:block}
-.feature strong{font-size:13px}.feature small{margin-top:3px;font-size:11px;color:var(--muted)}
 .icon-tile{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--mint);color:var(--teal)}
 .section-heading{display:flex;gap:15px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
 .section-heading h2{font-size:clamp(23px,4vw,31px)}
@@ -218,10 +215,6 @@ dialog p{font-size:14px;color:var(--muted);line-height:1.5}
   .hero-copy{padding:27px 0 26px 25px}
   .hero{min-height:268px;grid-template-columns:1.65fr 1fr}
   .hero-art svg{width:115%}
-  .feature-strip{gap:7px;margin:12px 0 20px}
-  .feature{padding:9px 7px;gap:6px}
-  .feature strong{font-size:11px}.feature small{font-size:10px}
-  .feature .icon-tile{width:29px;height:29px}
   .exam-grid{grid-template-columns:minmax(0,1fr)}
   .palette{position:static;grid-row:1;padding:0 12px 10px}
   .palette .btn{display:none}
@@ -246,7 +239,6 @@ dialog p{font-size:14px;color:var(--muted);line-height:1.5}
   .hero-art{position:absolute;inset:0 0 0 40%;opacity:.36;pointer-events:none}
   .hero-art svg{width:135%;max-width:none}
   .hero-copy>p{margin:13px 0 14px;font-size:13px;max-width:32ch}
-  .feature-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .catalog{grid-template-columns:minmax(0,1fr)}
   .card-import{grid-column:auto}
   .section-heading{align-items:start}
