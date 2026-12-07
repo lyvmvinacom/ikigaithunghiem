@@ -1,4 +1,4 @@
-import { mountJftPractice } from './jft-a2/app.js';
+import { mountJftPractice } from './jft-a2/app.js?v=20261207-shared-exams';
 
 const host = document.getElementById('jftPracticeHost');
 const form = document.getElementById('login-form');
@@ -27,7 +27,7 @@ function mount(user) {
   accountButton.textContent = user ? 'Đăng xuất' : 'Đăng nhập';
   status.textContent = user
     ? 'Tài khoản JFT A2 · Kết quả đề dùng chung được lưu khi nộp bài.'
-    : 'Đăng nhập tài khoản JFT A2 để vào đề dùng chung. Bạn có thể thử bài mẫu bên dưới.';
+    : 'Đăng nhập tài khoản JFT A2 để vào đề dùng chung.';
   if (teacherPortal) {
     status.textContent = user
       ? 'Chọn Nạp đề JFT để thêm hoặc cập nhật đề dùng chung.'
@@ -37,7 +37,7 @@ function mount(user) {
       return;
     }
   }
-  mountJftPractice(host, { ...connection, signal }).catch(error => {
+  mountJftPractice(host, { ...connection, signal, sharedExamsOnly: !teacherPortal }).catch(error => {
     if (!signal.aborted) status.textContent = 'Không mở được phòng luyện thi: ' + error.message;
   });
 }
