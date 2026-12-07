@@ -52,10 +52,14 @@ form.onsubmit = async event => {
   submit.disabled = true;
   loginStatus.textContent = 'Đang xác thực…';
   try {
+    const login = form.elements.login.value.trim();
+    const email = /^hocsinh(?:0[1-9]|10)$/i.test(login)
+      ? login.toLowerCase() + '@jft.ikigai.invalid'
+      : login;
     const { data, error } = await backend.supabase.auth.signInWithPassword({
-      email: form.elements.email.value.trim(), password: form.elements.password.value,
+      email, password: form.elements.password.value,
     });
-    if (error) throw new Error('Đăng nhập thất bại. Kiểm tra email và mật khẩu rồi thử lại.');
+    if (error) throw new Error('Đăng nhập thất bại. Kiểm tra tên đăng nhập hoặc email và mật khẩu rồi thử lại.');
     if (!backend.hasJftAccess(data.user)) {
       await backend.supabase.auth.signOut({ scope: 'local' });
       throw new Error('Tài khoản này chưa được cấp quyền vào phòng JFT A2.');
