@@ -29,11 +29,14 @@ const role = user => user?.app_metadata?.jft_role;
 export const hasJftAccess = user => ['student', 'teacher'].includes(role(user));
 
 export function connectJft(user) {
+  const testExamId = user.app_metadata?.jft_test_exam_id;
+  const canOpenExam = id => testExamId == null || id === testExamId;
   async function getExam(id, signal) {
     return query(supabase.from('jft_exams').select(examColumns).eq('id', id).single(), signal);
   }
 
   async function load(id, signal, revision) {
+    if (!canOpenExam(id)) throw new Error('Đề này chưa được cấp cho tài khoản thử.');
     const exam = await getExam(id, signal);
     const activeRevision = revision ?? exam.revision;
     const version = await query(supabase.from('jft_exam_versions').select('questions')
@@ -67,7 +70,12 @@ export function connectJft(user) {
     canManage: role(user) === 'teacher',
     async listExams(signal) {
       const rows = await query(supabase.from('jft_exams').select(examColumns).order('id'), signal);
-      return rows.map(catalogItem);
+      return rows.map(row => {
+        const exam = catalogItem(row);
+        if (testExamId == null) return exam;
+        const open = canOpenExam(exam.id);
+        return { ...exam, restrictedForAccount: !open, access: { ...exam.access, controlled: true, open } };
+      });
     },
     async importExams(serialized, signal, progress) {
       const { tests, source } = JSON.parse(serialized);
