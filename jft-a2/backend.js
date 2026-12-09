@@ -72,7 +72,8 @@ export function connectJft(user) {
       const rows = await query(supabase.from('jft_exams').select(examColumns).order('id'), signal);
       return rows.map(row => {
         const exam = catalogItem(row);
-        if (testExamId == null) return exam;
+        if (testExamId == null) return role(user) === 'student' && user.app_metadata?.jft_all_exams === true
+          ? { ...exam, access: { ...exam.access, open: true } } : exam;
         const open = canOpenExam(exam.id);
         return { ...exam, restrictedForAccount: !open, access: { ...exam.access, controlled: true, open } };
       });
