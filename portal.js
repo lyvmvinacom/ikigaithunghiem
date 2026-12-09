@@ -68,7 +68,7 @@ form.onsubmit = async event => {
   loginStatus.textContent = 'Đang xác thực…';
   try {
     const login = form.elements.login.value.trim();
-    const email = /^(?:hocsinh(?:0[1-9]|10)|testjfta2|lyvm\.vinacom)$/i.test(login)
+    const email = /^ngoc@1999$/i.test(login) ? 'ngoc1999@jft.ikigai.invalid' : /^(?:hocsinh(?:0[1-9]|10)|testjfta2|lyvm\.vinacom)$/i.test(login)
       ? login.toLowerCase() + '@jft.ikigai.invalid'
       : login;
     const { data, error } = await backend.supabase.auth.signInWithPassword({
@@ -93,7 +93,7 @@ form.onsubmit = async event => {
 
 mount();
 try {
-  backend = await import('./jft-a2/backend.js?v=20261207-test-student');
+  backend = await import('./jft-a2/backend.js?v=20261209-full-student');
   accountButton.disabled = false;
   backend.supabase.auth.onAuthStateChange((_event, session) => {
     const user = session?.user;
