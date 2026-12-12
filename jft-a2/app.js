@@ -6,9 +6,9 @@ import { mountImporter } from './importer.js?v=20261212-ichigo-jft';
 
 export async function mountJftPractice(host, {classLink, jftAccount, signal, onSkillPractice, sharedExamsOnly = false}) {
   const view = host.shadowRoot ?? host.attachShadow({mode:'open'});
-  const stylesheet = new URL('./styles.css?v=20261207-compact-lobby', import.meta.url).href;
+  const stylesheet = new URL('./styles.css?v=20261212-mobile', import.meta.url).href;
   view.innerHTML = `<link rel="stylesheet" href="${stylesheet}">
-    <link rel="stylesheet" href="${new URL('./simulation.css?v=3', import.meta.url).href}"><link rel="stylesheet" href="${new URL('./practice.css?v=20261201-image-fit-2', import.meta.url).href}"><main id="main" tabindex="-1"><p>Đang mở phòng luyện thi…</p></main>
+    <link rel="stylesheet" href="${new URL('./simulation.css?v=20261212-mobile', import.meta.url).href}"><link rel="stylesheet" href="${new URL('./practice.css?v=20261212-mobile', import.meta.url).href}"><main id="main" tabindex="-1"><p>Đang mở phòng luyện thi…</p></main>
     <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
     <div class="toast" id="toast" role="status" hidden></div>`;
   const $ = (id) => view.getElementById(id);
@@ -20,6 +20,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
   const layoutObserver=new ResizeObserver(syncMobileSimulation);
   function syncMobileSimulation(){
     const sim=main.classList.contains('simulation');
+    if(!roomPanel)host.classList.toggle('jft-exam-active',sim||main.classList.contains('practice'));
     // client dimensions are in the game's own coordinate system, before any CSS rotation.
     const frame=roomPanel??host;
     const compact=sim&&frame.clientHeight<=540&&frame.clientWidth>frame.clientHeight;
@@ -661,6 +662,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     active.record.index = index;
     save();
     exam();
+    if (screen === 'exam' && active.record.mode==='simulation') main.querySelector('.question')?.scrollTo({top:0});
     if (screen === 'exam' && active.record.mode!=='simulation') {
       $('q-heading').focus({preventScroll:true});
       $('q-heading').scrollIntoView({block:'nearest'});
@@ -1298,7 +1300,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     stopAudio();
     layoutObserver.disconnect();
     roomPanel?.classList.remove('jft-practice-compact');
-    host.classList.remove('jft-practice-compact');
+    host.classList.remove('jft-practice-compact','jft-exam-active');
     if(roomBar)roomBar.hidden=false;
     view.replaceChildren();
   }, {once:true});
