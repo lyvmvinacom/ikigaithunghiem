@@ -14,6 +14,29 @@ const hasAccess = user => teacherPortal
 let controller;
 let activeUser;
 let backend;
+let sessionBusy = false;
+let sessionNotice = '';
+async function validateSession(session, claim = false) {
+  if (!session?.user || !hasAccess(session.user)) return false;
+  const {data,error} = await backend.supabase.rpc('jft_session_status',{p_claim:claim});
+  if(error) throw error;
+  return data === true;
+}
+async function checkCurrentSession(claim = false) {
+  if(sessionBusy || !backend) return;
+  sessionBusy = true;
+  try {
+    const {data:{session}} = await backend.supabase.auth.getSession();
+    if(!session || !hasAccess(session.user)) { mount(); return; }
+    if(await validateSession(session,claim)) { mount(session.user); return; }
+    sessionNotice = 'Tài khoản đã đăng nhập trên thiết bị khác. Vui lòng đăng nhập lại.';
+    mount();
+    status.textContent = sessionNotice;
+    await backend.supabase.auth.signOut({scope:'local'});
+  } catch(error) {
+    status.textContent = 'Không kiểm tra được phiên đăng nhập. Vui lòng kiểm tra kết nối.';
+  } finally { sessionBusy = false; }
+}
 
 function mount(user) {
   if (controller && activeUser?.id === user?.id &&
@@ -27,7 +50,7 @@ function mount(user) {
   accountButton.textContent = user ? 'Đăng xuất' : 'Đăng nhập';
   status.textContent = user
     ? 'Tài khoản JFT A2 · Kết quả đề dùng chung được lưu khi nộp bài.'
-    : 'Đăng nhập tài khoản JFT A2 để vào đề dùng chung.';
+    : (sessionNotice || 'Đăng nhập tài khoản JFT A2 để vào đề dùng chung.');
   if (teacherPortal) {
     status.textContent = user
       ? 'Chọn Nạp đề JFT để thêm hoặc cập nhật đề dùng chung.'
@@ -81,6 +104,12 @@ form.onsubmit = async event => {
         ? 'Tài khoản này chưa được cấp quyền giáo viên.'
         : 'Tài khoản này chưa được cấp quyền vào phòng JFT A2.');
     }
+    if (!(await validateSession(data.session,true))) {
+      await backend.supabase.auth.signOut({scope:'local'});
+      throw new Error('Phiên đăng nhập không còn hiệu lực. Vui lòng thử lại.');
+    }
+    sessionNotice = '';
+    mount(data.user);
     form.reset();
     dialog.close();
   } catch (error) {
@@ -95,10 +124,15 @@ mount();
 try {
   backend = await import('./jft-a2/backend.js?v=20261209-full-student');
   accountButton.disabled = false;
-  backend.supabase.auth.onAuthStateChange((_event, session) => {
-    const user = session?.user;
-    mount(hasAccess(user) ? user : undefined);
+  backend.supabase.auth.onAuthStateChange((event, session) => {
+    if(!session) { mount(); if(sessionNotice) status.textContent=sessionNotice; return; }
+    if(event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+      setTimeout(() => checkCurrentSession(true), 0);
+    }
   });
+  setInterval(() => checkCurrentSession(false), 15000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) checkCurrentSession(false); });
+  window.addEventListener('focus', () => checkCurrentSession(false));
 } catch {
   status.textContent = 'Chưa tải được dịch vụ đăng nhập JFT A2. Hãy tải lại trang để thử lại.';
 }
