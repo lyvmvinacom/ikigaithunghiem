@@ -1,8 +1,8 @@
 import { renderFurigana, normalizeFields } from './furigana.js?v=question-editor-20261126';
 import {openQuestionEditor} from './question-editor.js?v=20261126';
-import { demo } from './demo.js?v=20261212-ichigo';
+import { demo } from './demo.js?v=20261212-ichigo-jft';
 import { entryClosed, mergeCatalog } from './exam-access.js?v=details-20261120-1';
-import { mountImporter } from './importer.js?v=20261212-ichigo';
+import { mountImporter } from './importer.js?v=20261212-ichigo-jft';
 
 export async function mountJftPractice(host, {classLink, jftAccount, signal, onSkillPractice, sharedExamsOnly = false}) {
   const view = host.shadowRoot ?? host.attachShadow({mode:'open'});
