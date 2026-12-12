@@ -4,7 +4,7 @@ const esc = (s='') => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 export function mountImporter({main,account,validate,existing,loadExisting,onBack,onImported,signal}) {
   let pending=null;
   main.innerHTML=`<div class="exam-top"><button class="ghost" id="import-back">← Danh sách đề</button></div><div class="exam-head"><h1>Nạp đề JFT dùng chung</h1><p>Chỉ giáo viên được nạp. Sau khi lưu, học viên đăng nhập sẽ thấy đề trên mọi thiết bị.</p></div>
-  <section class="panel manage-panel"><h2>1. Chọn bộ đề</h2><p>Tệp JSON IKIGAI JFT hoặc JSON cập nhật riêng âm thanh, tối đa 10 đề / 32 MB mỗi lần. Mỗi đề: 50 câu, đủ 4 phần và 12 câu nghe có câu hỏi tiếng Việt, hội thoại, MP3.</p><p>PDF hoặc Word cần chuyển thành tệp dữ liệu trước khi nạp để có câu hỏi tương tác, đáp án và âm thanh.</p>
+  <section class="panel manage-panel"><h2>1. Chọn bộ đề</h2><p>Tệp JSON ICHIGO JFT hoặc JSON cập nhật riêng âm thanh, tối đa 10 đề / 32 MB mỗi lần. Mỗi đề: 50 câu, đủ 4 phần và 12 câu nghe có câu hỏi tiếng Việt, hội thoại, MP3.</p><p>PDF hoặc Word cần chuyển thành tệp dữ liệu trước khi nạp để có câu hỏi tương tác, đáp án và âm thanh.</p>
   <p><label for="import-mode">Chế độ nạp</label> <select id="import-mode"><option value="new">Thêm đề mới</option><option value="update">Cập nhật đề hiện có</option></select></p><button class="ghost" id="import-template">Tải mẫu dữ liệu JSON</button><p><label for="shared-file">Tệp bộ đề (.json)</label></p><input id="shared-file" type="file" accept=".json,application/json"><p><button class="btn" id="import-preview">Kiểm tra và xem trước</button></p>
   <p id="shared-status" role="status" aria-live="polite">Chưa chọn bộ đề.</p></section><section id="shared-preview" class="panel manage-panel" hidden></section>`;
   const $=id=>main.querySelector('#'+id),status=$('shared-status');
@@ -12,8 +12,8 @@ export function mountImporter({main,account,validate,existing,loadExisting,onBac
   $('import-template').onclick=()=>{
     const questions=Array.from({length:50},(_,i)=>{const section=i<14?0:i<26?1:i<38?2:3;
       return {section,instruction:'',prompt:'',options:['','','',''],correct:null,explanation:'',...(section===2?{listen:{question:'',questionVi:'',turns:[['Nam',''],['Nữ','']],mp3:''}}:{})};});
-    const blob=new Blob([JSON.stringify({format:'ikigai-jft-1',source:'IKIGAI EDUCATION',tests:[{id:'ikigai-jft-11',title:'Đề 11',minutes:60,questions}]},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='IKIGAI_JFT_MAU_NAP_DE.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const blob=new Blob([JSON.stringify({format:'ikigai-jft-1',source:'ICHIGO EDUCATION',tests:[{id:'ikigai-jft-11',title:'Đề 11',minutes:60,questions}]},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ICHIGO_JFT_MAU_NAP_DE.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent='Mẫu để điền dữ liệu: cần bổ sung nội dung, đáp án đúng (0=A, 1=B, 2=C, 3=D), giải thích và MP3 dạng base64 trước khi nạp.';
   };
   $('import-mode').onchange=$('shared-file').onchange=()=>{pending=null;$('shared-preview').replaceChildren();$('shared-preview').hidden=true;status.textContent='Bấm Kiểm tra và xem trước để đọc tệp mới.';};
