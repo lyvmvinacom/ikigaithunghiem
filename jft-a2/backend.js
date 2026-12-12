@@ -7,11 +7,13 @@ export const supabase = createClient('https://dryrwsexgntwgneduvzz.supabase.co',
 const examColumns = 'id,title,description,minutes,revision,metadata_revision,controlled,is_open';
 const resultColumns = 'exam_id,score,correct_count,submitted_at';
 
+const brandText = value => typeof value === 'string' ? value.replace(/ikigai/gi, 'ICHIGO') : value;
+
 function catalogItem(row) {
   return {
     id: row.id,
-    title: row.title,
-    source: row.description,
+    title: brandText(row.title),
+    source: brandText(row.description),
     minutes: row.minutes,
     questionCount: 50,
     metadataRevision: row.metadata_revision,
@@ -43,15 +45,15 @@ export function connectJft(user) {
       .eq('exam_id', id).eq('revision', activeRevision).single(), signal);
     return {
       format: 'ikigai-jft-1',
-      source: 'IKIGAI EDUCATION',
-      tests: [{ id, title: exam.title.slice(0, 120), minutes: exam.minutes,
+      source: 'ICHIGO EDUCATION',
+      tests: [{ id, title: brandText(exam.title).slice(0, 120), minutes: exam.minutes,
         questions: version.questions, questionRevision: activeRevision }],
     };
   }
 
   async function publish(test, description, signal, expected = null) {
     return query(supabase.rpc('jft_publish_exam', {
-      p_id: test.id, p_title: test.title, p_description: description, p_minutes: test.minutes,
+      p_id: test.id, p_title: brandText(test.title), p_description: brandText(description), p_minutes: test.minutes,
       p_controlled: test.teacherControlled === true,
       p_questions: test.questions, p_expected: expected,
     }).single(), signal);
@@ -104,7 +106,7 @@ export function connectJft(user) {
         if (mp3 !== undefined) Object.assign(question.listen, { mp3, audioUpdated: true });
         if (furigana) question.furigana = { fields: furigana, revision: (question.furigana?.revision ?? 0) + 1 };
       }
-      await publish(test, 'IKIGAI EDUCATION', signal, revision);
+      await publish(test, 'ICHIGO EDUCATION', signal, revision);
       return { count: changes.length };
     },
     async saveQuestionEdit(id, number, fields, expected, signal) {
