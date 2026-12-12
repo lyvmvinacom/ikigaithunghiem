@@ -1,4 +1,4 @@
-import { mountJftPractice } from './jft-a2/app.js?v=20261212-ichigo-jft';
+import { mountJftPractice } from './jft-a2/app.js?v=20261212-mobile';
 
 const host = document.getElementById('jftPracticeHost');
 const form = document.getElementById('login-form');
