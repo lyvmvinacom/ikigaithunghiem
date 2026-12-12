@@ -1,4 +1,4 @@
-import { mountJftPractice } from './jft-a2/app.js?v=20261212-ichigo';
+import { mountJftPractice } from './jft-a2/app.js?v=20261212-ichigo-jft';
 
 const host = document.getElementById('jftPracticeHost');
 const form = document.getElementById('login-form');
@@ -122,7 +122,7 @@ form.onsubmit = async event => {
 
 mount();
 try {
-  backend = await import('./jft-a2/backend.js?v=20261212-ichigo');
+  backend = await import('./jft-a2/backend.js?v=20261212-ichigo-jft');
   accountButton.disabled = false;
   backend.supabase.auth.onAuthStateChange((event, session) => {
     if(!session) { mount(); if(sessionNotice) status.textContent=sessionNotice; return; }
