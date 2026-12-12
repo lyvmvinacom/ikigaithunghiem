@@ -7,7 +7,7 @@ export const supabase = createClient('https://dryrwsexgntwgneduvzz.supabase.co',
 const examColumns = 'id,title,description,minutes,revision,metadata_revision,controlled,is_open';
 const resultColumns = 'exam_id,score,correct_count,submitted_at';
 
-const brandText = value => typeof value === 'string' ? value.replace(/ikigai/gi, 'ICHIGO') : value;
+const brandText = value => typeof value === 'string' ? value.replace(/(?:ikigai|ichigo)\s+education/gi, 'ICHIGO JFT').replace(/ikigai/gi, 'ICHIGO') : value;
 
 function catalogItem(row) {
   return {
@@ -45,7 +45,7 @@ export function connectJft(user) {
       .eq('exam_id', id).eq('revision', activeRevision).single(), signal);
     return {
       format: 'ikigai-jft-1',
-      source: 'ICHIGO EDUCATION',
+      source: 'ICHIGO JFT',
       tests: [{ id, title: brandText(exam.title).slice(0, 120), minutes: exam.minutes,
         questions: version.questions, questionRevision: activeRevision }],
     };
@@ -106,7 +106,7 @@ export function connectJft(user) {
         if (mp3 !== undefined) Object.assign(question.listen, { mp3, audioUpdated: true });
         if (furigana) question.furigana = { fields: furigana, revision: (question.furigana?.revision ?? 0) + 1 };
       }
-      await publish(test, 'ICHIGO EDUCATION', signal, revision);
+      await publish(test, 'ICHIGO JFT', signal, revision);
       return { count: changes.length };
     },
     async saveQuestionEdit(id, number, fields, expected, signal) {
