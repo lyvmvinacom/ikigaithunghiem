@@ -1,8 +1,8 @@
 import { renderFurigana, normalizeFields } from './furigana.js?v=question-editor-20261126';
 import {openQuestionEditor} from './question-editor.js?v=20261126';
-import { demo } from './demo.js';
+import { demo } from './demo.js?v=20261212-ichigo';
 import { entryClosed, mergeCatalog } from './exam-access.js?v=details-20261120-1';
-import { mountImporter } from './importer.js?v=20261127-jft-bulk';
+import { mountImporter } from './importer.js?v=20261212-ichigo';
 
 export async function mountJftPractice(host, {classLink, jftAccount, signal, onSkillPractice, sharedExamsOnly = false}) {
   const view = host.shadowRoot ?? host.attachShadow({mode:'open'});
@@ -239,7 +239,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
       const special = ikigaiExam(test);
       const count = special ? ikigaiTests.length : practiceTests.length;
       return `<div class="catalog-group-heading ${special ? 'ikigai-group' : 'practice-group'}" role="heading" aria-level="3">
-        <strong>${special ? 'Đề JFT A2 IKIGAI' : 'Bộ đề luyện JFT A2'}</strong>
+        <strong>${special ? 'Đề JFT A2 ICHIGO' : 'Bộ đề luyện JFT A2'}</strong>
         <span>${count} đề</span>
       </div>`;
     };
@@ -251,11 +251,11 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
       : resumable ? 'Tiếp tục ' + resumable.title : examAccess && ikigaiTests.length ? 'Bắt đầu ' + ikigaiTests[0].title : 'Bắt đầu bài mẫu';
     const catalogNote = sharedExamsOnly && !examAccess ? 'Đăng nhập để xem đề luyện dùng chung.'
       : sharedExamsOnly && !tests.length ? 'Chưa có đề luyện dùng chung.'
-      : classLink ? `${classTests.length} đề luyện · 50 câu mỗi đề · Dành cho học viên IKIGAI.`
+      : classLink ? `${classTests.length} đề luyện · 50 câu mỗi đề · Dành cho học viên ICHIGO.`
       : library.length ? `${library.length} đề cá nhân đã nhập trên trình duyệt này.` : 'Thử bài mẫu hoặc nhập bộ đề bạn được phép sử dụng.';
     main.innerHTML = `${onSkillPractice?'<nav class="jft-skill-picker" aria-label="Luyện tập theo chuyên mục"><button class="btn" data-skill="kanji">漢 Kanji</button><button class="btn" data-skill="vocabulary">📖 Từ vựng</button><button class="btn" data-skill="hyogen">💬 Hyōgen</button></nav>':''}<section class="hero"><div class="hero-copy"><div class="kicker">Phòng luyện thi · Tiếng Nhật</div><h1>Luyện thi <span>JFT A2</span></h1><p>Làm quen với bốn phần thi. Làm bài theo thời gian, nghe tiếng Nhật và xem ngay câu nào cần ôn lại.</p>${heroExam ? `<button class="btn" id="hero-start">${esc(startLabel)} ${icon('arrow')}</button>` : ''}</div><div class="hero-art">${art}</div></section>
       <section aria-labelledby="catalog-title"><div class="section-heading"><div><h2 id="catalog-title">Chọn đề luyện</h2><p>${esc(catalogNote)}</p></div>${jftAccount?.canManage ? '<button class="btn" id="shared-import">Nạp đề JFT</button>' : ''}</div>
-      ${examAccess && accountId ? '<p class="muted jft-system-note">Đã đăng nhập IKIGAI JFT A2. Kết quả đề dùng chung được ghi vào tài khoản khi nộp bài.</p>' : ''}
+      ${examAccess && accountId ? '<p class="muted jft-system-note">Đã đăng nhập ICHIGO JFT A2. Kết quả đề dùng chung được ghi vào tài khoản khi nộp bài.</p>' : ''}
       ${examAccess && jftAccount?.canSignIn ? '<p class="muted jft-system-note">Đang làm bài với tư cách khách. <button class="ghost" type="button" id="jft-sign-in">Đăng nhập để lưu kết quả</button></p>' : ''}
       <div class="catalog">${catalogTests.map((test, catalogIndex) => {
         const locked = !!test.questionCount && !examAccess;
@@ -566,7 +566,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     const sectionName = ['Script and Vocabulary','Conversation and Expression','Listening Comprehension','Reading Comprehension'][q.section];
     const nextIndex = sim ? test.questions.findIndex((item,j)=>j>record.index&&item.section===record.section) : record.index+1<total?record.index+1:-1;
     const prevIndex = sim ? test.questions.slice(0,record.index).map(item=>item.section).lastIndexOf(record.section) : record.index-1;
-    main.innerHTML = `${sim?`<header class="sim-header"><div>Question: ${record.index+1}<br>Section: ${sectionName}</div><div class="sim-clock">Test Time Remaining</div><button class="sim-finish" id="sim-finish">Finish Section</button></header><div class="sim-band">Test: Japan Foundation Test for Basic Japanese <span>Candidate: IKIGAI</span></div>`:''}<div class="exam-head"><h1>${esc(test.title)}</h1><p class="muted">${esc(test.source)}</p></div>
+    main.innerHTML = `${sim?`<header class="sim-header"><div>Question: ${record.index+1}<br>Section: ${sectionName}</div><div class="sim-clock">Test Time Remaining</div><button class="sim-finish" id="sim-finish">Finish Section</button></header><div class="sim-band">Test: Japan Foundation Test for Basic Japanese <span>Candidate: ICHIGO</span></div>`:''}<div class="exam-head"><h1>${esc(test.title)}</h1><p class="muted">${esc(test.source)}</p></div>
       <div class="exam-top"><button class="ghost" id="leave">${icon('back')} Danh sách đề</button><div class="exam-tools"><div class="timer" id="timer" aria-label="Thời gian còn lại">${icon('clock')}<span id="clock-value"></span></div><button class="btn" id="submit">Nộp bài</button></div></div>
       <div class="exam-grid"><article class="panel question${q.section===3&&q.figure&&q.passage ? ' poster-question' : ''}"><div class="q-top"><div><span class="badge">${sections[q.section]}</span><h2 id="q-heading" class="q-heading" tabindex="-1">Câu ${record.index + 1} / ${total}</h2></div>
       <button class="ghost ${record.flags[record.index] ? 'flagged' : ''}" id="flag" aria-pressed="${!!record.flags[record.index]}">${icon('flag')} <span>${record.flags[record.index] ? 'Đã đánh dấu' : 'Đánh dấu'}</span></button></div>
@@ -877,9 +877,9 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     const {attemptId, systemResult} = active.record;
     const failed = syncFailed.has(attemptId);
     status.textContent = systemResult
-      ? `Đã ghi vào hồ sơ IKIGAI JFT A2 · ${systemResult.score}/250.`
+      ? `Đã ghi vào hồ sơ ICHIGO JFT A2 · ${systemResult.score}/250.`
       : failed ? 'Chưa lưu lên hệ thống. Hãy bấm Gửi lại kết quả.'
-        : 'Đang ghi kết quả vào hồ sơ IKIGAI JFT A2…';
+        : 'Đang ghi kết quả vào hồ sơ ICHIGO JFT A2…';
     $('jft-sync-retry').hidden = !failed;
     $('retry').disabled = !systemResult;
   }
@@ -1118,7 +1118,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
   function validatePackage(data) {
     if (data?.format !== 'ikigai-jft-1' || !nonempty(data.source, 200) ||
         !Array.isArray(data.tests) || !data.tests.length || data.tests.length > 50) {
-      throw new Error('Tệp chưa đúng định dạng dữ liệu đề IKIGAI JFT.');
+      throw new Error('Tệp chưa đúng định dạng dữ liệu đề ICHIGO JFT.');
     }
     const ids = new Set();
     return data.tests.map((test,i) => {
@@ -1166,7 +1166,7 @@ export async function mountJftPractice(host, {classLink, jftAccount, signal, onS
     active = null;
     main.innerHTML = `<div class="exam-top"><button class="ghost" id="manage-back">${icon('back')} Danh sách đề</button></div>
       <div class="exam-head"><h1>Quản lý đề cá nhân</h1><p class="muted">Dữ liệu đề và âm thanh chỉ nằm trên trình duyệt này.</p></div>
-      <section class="panel manage-panel"><h2>Nhập bộ đề</h2><p class="muted">Chọn tệp JSON định dạng IKIGAI JFT mà bạn có quyền sử dụng. Khi nhập bản mới chỉ cập nhật phần nghe, tiến độ làm bài vẫn được giữ.</p>
+      <section class="panel manage-panel"><h2>Nhập bộ đề</h2><p class="muted">Chọn tệp JSON định dạng ICHIGO JFT mà bạn có quyền sử dụng. Khi nhập bản mới chỉ cập nhật phần nghe, tiến độ làm bài vẫn được giữ.</p>
         <label for="import-file"><strong>Tệp bộ đề (.json)</strong></label>
         <input type="file" id="import-file" accept=".json,application/json">
         <div class="manage-actions"><button class="btn" id="import">${icon('file')} Nhập vào trình duyệt</button>${library.length ? '<button class="ghost" id="remove-package">Xóa đề cá nhân trên máy này</button>' : ''}</div>
