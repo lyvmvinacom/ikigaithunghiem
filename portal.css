@@ -14,3 +14,35 @@
 #login h2, #login p { margin: 0; }
 #login input { font: inherit; padding: 8px; border: 1px solid #8aaeb0; border-radius: 6px; }
 .login-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Standalone responsive frame; container queries inside the shadow root need a named ancestor. */
+html{height:100%;-webkit-text-size-adjust:100%}
+body{height:100vh;height:100dvh;min-width:0;overflow:hidden}
+.portal-header{flex:none;padding-top:max(10px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.portal-header>div{min-width:0}
+.portal-header button{flex:none;min-height:44px}
+.portal-notice{flex:none;overflow-wrap:anywhere}
+#jftPracticeHost{container:jft / inline-size;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;padding-bottom:env(safe-area-inset-bottom)}
+#login{max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:18px}
+#login input{width:100%;min-width:0;font-size:16px;min-height:44px}
+#login button{min-height:44px}
+@media(max-width:600px){
+ .portal-header{gap:8px;padding-bottom:7px}
+ .portal-header strong{font-size:16px}
+ .portal-header small{font-size:10px}
+ .portal-header button{font-size:13px;padding:7px 10px}
+ .portal-notice{padding:5px 12px;font-size:11px;line-height:1.35}
+ .login-actions>button{flex:1}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .portal-header{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+ .portal-header button{min-height:32px;padding:4px 10px;font-size:12px}
+ .portal-header small{display:none}
+ .portal-notice{padding:3px 12px;font-size:10px}
+}
+body:has(#jftPracticeHost.jft-exam-active) .portal-notice:not(:empty){font-size:10px;padding-block:3px}
+@media(max-width:600px),(max-height:540px) and (orientation:landscape){
+ body:has(#jftPracticeHost.jft-exam-active) .portal-header{display:none}
+ body:has(#jftPracticeHost.jft-exam-active) .portal-notice{display:none}
+ body:has(#jftPracticeHost.jft-exam-active){padding-top:env(safe-area-inset-top)}
+}
