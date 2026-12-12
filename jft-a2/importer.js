@@ -12,7 +12,7 @@ export function mountImporter({main,account,validate,existing,loadExisting,onBac
   $('import-template').onclick=()=>{
     const questions=Array.from({length:50},(_,i)=>{const section=i<14?0:i<26?1:i<38?2:3;
       return {section,instruction:'',prompt:'',options:['','','',''],correct:null,explanation:'',...(section===2?{listen:{question:'',questionVi:'',turns:[['Nam',''],['Nữ','']],mp3:''}}:{})};});
-    const blob=new Blob([JSON.stringify({format:'ikigai-jft-1',source:'ICHIGO EDUCATION',tests:[{id:'ikigai-jft-11',title:'Đề 11',minutes:60,questions}]},null,2)],{type:'application/json'});
+    const blob=new Blob([JSON.stringify({format:'ikigai-jft-1',source:'ICHIGO JFT',tests:[{id:'ikigai-jft-11',title:'Đề 11',minutes:60,questions}]},null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ICHIGO_JFT_MAU_NAP_DE.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent='Mẫu để điền dữ liệu: cần bổ sung nội dung, đáp án đúng (0=A, 1=B, 2=C, 3=D), giải thích và MP3 dạng base64 trước khi nạp.';
   };
