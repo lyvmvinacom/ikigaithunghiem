@@ -1,8 +1,8 @@
 export const demo = {
   id: 'ikigai-demo',
-  title: 'Bài mẫu IKIGAI',
+  title: 'Bài mẫu ICHIGO',
   minutes: 12,
-  source: 'IKIGAI EDUCATION · Bài luyện tự soạn',
+  source: 'ICHIGO EDUCATION · Bài luyện tự soạn',
   questions: [
     {section:0,instruction:'Chọn cách đọc đúng của từ trong ngoặc.',prompt:'あした、【受付】で カードを もらいます。',options:['うけつけ','うけとり','うけもち'],correct:0,explanation:'受付（うけつけ）là quầy tiếp tân hoặc nơi tiếp nhận.'},
     {section:0,instruction:'Chọn từ phù hợp với tình huống.',prompt:'電車に 乗る前に、駅で ＿＿ を 買います。',options:['かさ','きっぷ','てがみ'],correct:1,explanation:'きっぷ là vé tàu. 駅で切符を買う nghĩa là mua vé ở ga.'},
